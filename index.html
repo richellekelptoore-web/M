@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Watching Ads Lobby Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; background:#0b1220; color:#fff; display:flex; align-items:center; justify-content:center; height:100vh; }
+    .controls { text-align:center; }
+    button { padding:12px 18px; font-size:16px; border-radius:8px; border:none; cursor:pointer; }
+    #openBtn { background:#1e90ff; color:#fff; }
+    #watchAgain { background:#28a745; color:#fff; margin-left:10px; }
+    #watchAgain[disabled] { background:#6c757d; cursor:not-allowed; }
+    /* Modal */
+    .modal { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.75); z-index:9999; }
+    .modalContent { width:92%; max-width:820px; background:#0f1724; border-radius:10px; padding:14px; position:relative; box-shadow:0 12px 40px rgba(0,0,0,.6); }
+    .closeBtn { position:absolute; right:10px; top:8px; background:transparent; border:none; color:#fff; font-size:20px; cursor:pointer; }
+    .adArea { width:100%; height:320px; display:flex; align-items:center; justify-content:center; background:linear-gradient(180deg,#071021,#0f1724); border-radius:6px; overflow:hidden; }
+    .note { margin-top:10px; font-size:13px; color:#cbd5e1; text-align:center; }
+    .countdown { margin-top:8px; font-size:14px; color:#ffd166; }
+  </style>
+</head>
+<body>
+
+  <div class="controls">
+    <button id="openBtn">Open Watching Ads Lobby</button>
+    <button id="watchAgain" disabled>Watch Again (locked)</button>
+    <div class="countdown" id="countdownText" aria-live="polite"></div>
+  </div>
+
+  <div id="lobbyModal" class="modal" role="dialog" aria-hidden="true">
+    <div class="modalContent" role="document">
+      <button class="closeBtn" id="closeLobby" aria-label="Close">✕</button>
+      <h2 style="margin:0 0 8px 0; color:#fff;">Watching Ads Lobby</h2>
+
+      <div class="adArea" id="adArea">
+        <ins class="adsbygoogle"
+             style="display:block; width:100%; height:100%;"
+             data-ad-client="ca-pub-1666855210114330"
+             data-ad-slot="7184289477"
+             data-ad-format="auto"
+             data-full-width-responsive="true"
+             data-adtest="on"></ins>
+      </div>
+
+      <div class="note">This shows a Google test ad. Real ads require a verified domain and approved AdSense account.</div>
+    </div>
+  </div>
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1666855210114330"
+     crossorigin="anonymous"></script>
+
+  <script>
+    const openBtn = document.getElementById('openBtn');
+    const watchAgainBtn = document.getElementById('watchAgain');
+    const modal = document.getElementById('lobbyModal');
+    const closeBtn = document.getElementById('closeLobby');
+    const countdownText = document.getElementById('countdownText');
+
+    let cooldownSeconds = 5;
+    let cooldownTimer = null;
+
+    function renderAd() {
+      try {
+        (adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (e) {
+        console.warn('adsbygoogle push failed', e);
+      }
+    }
+
+    function openModal() {
+      modal.style.display = 'flex';
+      modal.setAttribute('aria-hidden', 'false');
+      renderAd();
+    }
+
+    function closeModal() {
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden', 'true');
+      startCooldown();
+    }
+
+    function startCooldown() {
+      // Disable the Watch Again button and show countdown
+      watchAgainBtn.disabled = true;
+      let remaining = cooldownSeconds;
+      countdownText.textContent = `Watch again available in ${remaining}s`;
+      cooldownTimer = setInterval(() => {
+        remaining--;
+        if (remaining > 0) {
+          countdownText.textContent = `Watch again available in ${remaining}s`;
+        } else {
+          clearInterval(cooldownTimer);
+          countdownText.textContent = '';
+          watchAgainBtn.disabled = false;
+          watchAgainBtn.textContent = 'Watch Again';
+        }
+      }, 1000);
+    }
+
+    // Initial state: watchAgain disabled until first open+close cycle
+    openBtn.addEventListener('click', () => {
+      openModal();
+    });
+
+    watchAgainBtn.addEventListener('click', () => {
+      // Only open if user clicks; no automatic reopen
+      openModal();
+      // Optionally immediately lock the button again to prevent rapid repeats
+      watchAgainBtn.disabled = true;
+      watchAgainBtn.textContent = 'Watch Again (locked)';
+    });
+
+    closeBtn.addEventListener('click', closeModal);
+
+    // Close on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.style.display === 'flex') closeModal();
+    });
+
+    // Accessibility: close when clicking outside modal content
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+  </script>
+</body>
+</html>
